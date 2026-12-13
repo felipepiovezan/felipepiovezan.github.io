@@ -532,9 +532,9 @@ It was also a bit of a street party, lots of people were just having fun in
 kimonos and costumes. I wish I had chosen a better shutter speed for this pair
 of photos:
 
-![](atami_street_party1.heic){style="display:block; margin: auto;"}
+![](atami_party1.heic){style="display:block; margin: auto;"}
 
-![](atami_street_party2.heic){style="display:block; margin: auto;"}
+![](atami_party2.heic){style="display:block; margin: auto;"}
 
 These local festivals in Japan are always a treat, it's always worth looking
 out for them whenever you plan a trip.
