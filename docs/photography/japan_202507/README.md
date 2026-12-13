@@ -13,24 +13,25 @@ known Japanese cities.
 (I love how you know you're going to Japan when you see this note in the
 bathroom of ANA's economy class).
 
-In case you've never visited Japan, I wanted to share two tips that can make
-your travels a lot better:
+In case you've never visited Japan, these two tips can make your travels a lot
+better:
 
-* Most hotels have coin-operated laundromats; when booking, I highly encourage
-you to find those, as it will allow you to travel much lighter. Make sure to
-carry some cash for laundry (this is not the only reason to have cash in
-Japan).
-* Some hotels will have onsens available for free for their guests. If you're
-comfortable being naked in front of strangers, I can't recommend those hotels
-enough. An onsen after a long day of walking is the best thing ever, just make
-sure to read about the etiquette on those.
+* Most hotels have coin-operated laundromats; when booking, find those hotels,
+as it will allow you to travel much lighter, but make sure to carry some cash
+for laundry (this is not the only reason to have cash in Japan).
+* Some hotels have an onsen available for their guests. If you're comfortable
+being naked in front of strangers, I can't recommend those hotels enough. An
+onsen after a long day of walking is priceless; at the end of the trip, you may
+find yourself visiting them multiple times a day. Make sure to read about the
+etiquette on those!
 
 # Okayama
 
 My first destination was Okayama city, the capital of Okayama prefecture, a
 "short" three hour Shinkansen ride south of Tokyo; some may think this would be
 undesirable after a long flight, but grab a bento box, some green tea, and this
-a great relaxation opportunity.
+becomes a relaxing activity. Book the green class to experience the best of the
+Shinkansen.
 
 ![](bento.webp){style="display:block; margin: auto;"}
 
@@ -41,10 +42,9 @@ path of tourists, it _feels_ empty and peaceful all the time.
 
 I like this photo because of the context in which it stands. It captures
 emptiness in a few different ways: the empty coffee shop, the closed business
-besides it, not a soul in the street nor in the apartment above. This is
+besides it, the street without a soul, the empty apartment above. This is
 something I frequently experienced while travelling in smaller cities in Japan,
-but the surprising fact is that this was taken at 1pm of a Saturday, during
-summer, close to the major attraction of the city.
+even at 1pm of a summer Saturday, close to the major attraction of the city.
 
 Kourakuen, one of the great three gardens of Japan, is located just across the
 river from where the previous photo was taken. Given how this was peak summer,
@@ -62,10 +62,11 @@ city.
 
 ![](okayama_castle1.webp){style="display:block; margin: auto;"}
 
-It has a park around it, a museum inside (mostly in Japanese), though I must
-admit it was not very memorable, given how I can't recall much at the time of
-writing, six months after the trip. One thing I do remember, because high
-school humor is something I haven't fully abandoned, is this sign:
+It has a park around it and a museum on the inside inside. The museum was
+mostly in Japanese, and I must admit it was not very memorable, given how I
+can't recall much at the time of writing, six months after the trip. One thing
+I do remember vividly because high school humor is something I haven't
+abandoned, is this sign:
 
 ![](bukkake_udon.webp){style="display:block; margin: auto;"}
 
@@ -422,6 +423,8 @@ post towns that facilitated communication. Of these, the Nakasendo connected
 Kyoto to Tokyo, and a 10km fragment of it is still preserved in modern day,
 allowing you to walk through the Kiso Valley from Magome to Tsumago.
 
+![](nakasendo_map.webp){style="display:block; margin: auto;"}
+
 This is a perfect day trip activity from Nagoya, so I took a train plus a bus
 to Magome, and started my hike. On the bus, I met a girl from the US who lives
 in Rome with her Galician boyfriend; it turned out both of them had a
@@ -605,3 +608,23 @@ They also employ these massive star-shaped concrete blocks around the coast,
 presumably to help with tsunamis somehow?
 
 ![](ooshima_concrete.webp){style="display:block; margin: auto;"}
+
+After biking around, I made my way to my hotel, which sat atop a pretty steep
+hill. It was a four-room hotel with incredible facilities; the lobby of the
+hotel was also its dining room:
+
+![](ooshima_hotel_lobby.webp){style="display:block; margin: auto;"}
+
+And the breakfast itself was all Japanese dishes:
+
+![](ooshima_breakfast.webp){style="display:block; margin: auto;"}
+
+I embarrassingly didn't know what to do with this until the waitress told me it
+was a tissue for my hands:
+
+<video src="ooshima_towel.mp4" autoplay loop muted playsinline data-external="1" width="360" style="display:block; margin: auto; max-width: 100%;"></video>
+
+And the bedroom / onsen:
+
+![](ooshima_onsen.webp){style="display:block; margin: auto;"}
+![](ooshima_bedroom.webp){style="display:block; margin: auto;"}
