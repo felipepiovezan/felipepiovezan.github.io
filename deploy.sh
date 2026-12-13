@@ -21,4 +21,4 @@ echo "blog.piovezan.ca" > docs/CNAME
 find docs -name index.html -print0 | xargs -0 git add --force --
 git add docs/CNAME
 git commit -m "auto-deploy"
-git push --force
+git push --force origin deploy
