@@ -627,4 +627,5 @@ was a tissue for my hands:
 And the bedroom / onsen:
 
 ![](ooshima_onsen.webp){style="display:block; margin: auto;"}
+
 ![](ooshima_bedroom.webp){style="display:block; margin: auto;"}
