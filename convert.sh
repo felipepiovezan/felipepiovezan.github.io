@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -xeou pipefail
 
+# Paths below (defaults.yaml, styles.css, docs/) are relative to the repo root.
+cd "$(dirname "$0")"
+
 # Only docs/ is published, so only build Markdown files under it.
 while IFS= read -r -d '' md_path; do
   dir_name=$(dirname "${md_path}")

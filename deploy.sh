@@ -2,6 +2,9 @@
 set -eou pipefail
 set -x
 
+# Paths below (docs/, ./convert.sh) are relative to the repo root.
+cd "$(dirname "$0")"
+
 no_changes() {
   any_diff=$(git status --porcelain)
   echo $any_diff
