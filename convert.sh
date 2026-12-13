@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -xeou pipefail
 
 # Returns "--include-in-header=header.html" if the file exists in `md_dir`.
