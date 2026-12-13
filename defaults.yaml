@@ -8,3 +8,5 @@ css:
 include-in-header:
   - topbar.html
 template: template.html
+filters:
+  - external_images.lua
