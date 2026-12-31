@@ -547,13 +547,13 @@ to meet a friend, and it very rainy in the other, so I just went to a local
 museum and visited shops.
 
 
-# Oshima
+# Oshima -- The ferry
 
 My next destination required taking a high speed ferry to the nearby island of
 Oshima, and this ferry can get cancelled due to weather conditions. June is
 infamous for being the typhoon season. In fact, the rain I mentioned before was
-caused by a typhoon passing by, and it did cause cancellations on those days.
-There is a website you have to check at 6am of the day of departure, where they
+caused by a typhoon, and it did cause cancellations on those days. There is a
+website you have to check at 6am of the day of departure, where they
 communicate whether the ferry will depart or not; thankfully, I dodged the
 typhoon by a day.
 
@@ -580,11 +580,14 @@ Look at how the hat fits his ears!
 
 So cute.
 
-Oshima is a small island with am active volcano at its center, which had a
-major eruption in 1986 and a minor one in 1990. Knowing this, it made me
-appreciate everything around me even more, and somehow it gave me a sense of
-foreboding, a sense that nothing is to be taken for granted, but also a
-peaceful feeling at the same time. It is hard to describe it.
+Oshima is a small island with am active volcano at its center, Mt Mihara, hints
+of this are plentiful if one knows where to look.
+
+The last major eruption happened in 1986 with another minor one in 1990;
+knowing this, it made me appreciate everything around me even more, and somehow
+it gave me a sense of foreboding, a sense that nothing is to be taken for
+granted, but also a peaceful feeling at the same time. It is hard to describe
+it.
 
 This is once again a place where a bike is necessary, and there are plenty of
 rentals on the island. I got one and went around the coast on my own, and
@@ -596,13 +599,15 @@ quickly found myself alone in this insane mix of deep blue, green, and black.
 
 ![](ooshima3.webp){style="display:block; margin: auto;"}
 
-I must have biked for a solid fifteen minutes before I saw another soul around
-me; there were quite a few rest places along the way, and yet no one was using
-them.
+I must have biked for a solid fifteen minutes before I saw another soul,
+despite the numerous rest places along the way, and no one was using them.
 
 There are stairs leading down to the shore where you can walk on volcanic rock:
 
 ![](ooshima_volcanic_rock.webp){style="display:block; margin: auto;"}
+
+Normally I'd never leave an electric bike lying around unattended, but you just
+know it's ok to do it here.
 
 They also employ these massive star-shaped concrete blocks around the coast,
 presumably to help with tsunamis somehow?
@@ -629,3 +634,12 @@ And the bedroom / onsen:
 ![](ooshima_onsen.webp){style="display:block; margin: auto;"}
 
 ![](ooshima_bedroom.webp){style="display:block; margin: auto;"}
+
+Since the goal was to hike up Mt. Mihara, I gave myself two nights on the
+island due to how check-in/out works, so that on my full day I could proceed
+with my outdoors plans. Because the trail head is quite above sea level, I
+asked the helpful lady from the hotel help in calling a cab and had my first
+experience with a cab in Japan, where I impressed the driver with my extremely
+basic Japanese, enough to tell him that "I'm not skilled in Japanese". He was
+very helpful, providing me with maps for the trail and a card I could call
+later for the return journey.
