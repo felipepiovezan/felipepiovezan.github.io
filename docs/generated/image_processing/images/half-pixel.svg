@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Where a 1-pixel line lands on the pixel grid</title>
+<desc id="d">Two grids of 5 by 3 pixel squares with canvas coordinates 0 to 5 across and 0 to 3 down. Left: a 1 pixel wide line along y = 1 covers the band from y = 0.5 to 1.5, half of row 0 and half of row 1, so both rows are painted mid-gray. Right: the line along y = 1.5 covers the band from y = 1 to 2, exactly row 1, which is painted black; rows 0 and 2 stay white.</desc>
+<style>.tick{font-size:11px;fill:#666666;font-variant-numeric:tabular-nums}.axis{font-size:12px;fill:#666666}.lab{font-size:12px;fill:#191919}.note{font-size:11.5px;fill:#666666}.head{font-size:12.5px;font-weight:600;fill:#191919}</style>
+<rect x="0.5" y="0.5" width="759" height="329" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">Where a 1-pixel line lands on the pixel grid</text>
+<text x="24" y="54" class="note">Each square is one pixel. Blue dashed: the ideal line; blue outline: the band its width covers</text>
+<text x="48.00" y="92.00" text-anchor="start" class="head" >Along y = 1 (pixel edges)</text>
+<rect x="72" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="120" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="168" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="216" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="264" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="72" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="120" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="168" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="216" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="264" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="0.5" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="72" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="120" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="168" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="216" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="264" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="72.00" y="110.00" text-anchor="middle" class="tick" >0</text>
+<text x="120.00" y="110.00" text-anchor="middle" class="tick" >1</text>
+<text x="168.00" y="110.00" text-anchor="middle" class="tick" >2</text>
+<text x="216.00" y="110.00" text-anchor="middle" class="tick" >3</text>
+<text x="264.00" y="110.00" text-anchor="middle" class="tick" >4</text>
+<text x="312.00" y="110.00" text-anchor="middle" class="tick" >5</text>
+<text x="64.00" y="122.00" text-anchor="end" class="tick" >0</text>
+<text x="64.00" y="170.00" text-anchor="end" class="tick" >1</text>
+<text x="64.00" y="218.00" text-anchor="end" class="tick" >2</text>
+<text x="64.00" y="266.00" text-anchor="end" class="tick" >3</text>
+<rect x="72" y="142.0" width="240" height="48" fill="none" stroke="#257de0" stroke-width="2"/>
+<line x1="72" y1="166.0" x2="312" y2="166.0" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="48.00" y="292.00" text-anchor="start" class="lab" >rows 0 and 1 half covered: two gray rows</text>
+<text x="408.00" y="92.00" text-anchor="start" class="head" >Along y = 1.5 (pixel centers)</text>
+<rect x="432" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="480" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="528" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="576" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="624" y="118" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="432" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="1" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="480" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="1" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="528" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="1" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="576" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="1" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="624" y="166" width="48" height="48" fill="#1d1d1f" fill-opacity="1" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="432" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="480" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="528" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="576" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<rect x="624" y="214" width="48" height="48" fill="#1d1d1f" fill-opacity="0.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="432.00" y="110.00" text-anchor="middle" class="tick" >0</text>
+<text x="480.00" y="110.00" text-anchor="middle" class="tick" >1</text>
+<text x="528.00" y="110.00" text-anchor="middle" class="tick" >2</text>
+<text x="576.00" y="110.00" text-anchor="middle" class="tick" >3</text>
+<text x="624.00" y="110.00" text-anchor="middle" class="tick" >4</text>
+<text x="672.00" y="110.00" text-anchor="middle" class="tick" >5</text>
+<text x="424.00" y="122.00" text-anchor="end" class="tick" >0</text>
+<text x="424.00" y="170.00" text-anchor="end" class="tick" >1</text>
+<text x="424.00" y="218.00" text-anchor="end" class="tick" >2</text>
+<text x="424.00" y="266.00" text-anchor="end" class="tick" >3</text>
+<rect x="432" y="166.0" width="240" height="48" fill="none" stroke="#257de0" stroke-width="2"/>
+<line x1="432" y1="190.0" x2="672" y2="190.0" stroke="#257de0" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="408.00" y="292.00" text-anchor="start" class="lab" >row 1 fully covered: one dark row</text>
+</svg>

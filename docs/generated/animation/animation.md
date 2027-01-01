@@ -50,6 +50,31 @@ the time of writing.
 
 ## 1. Overview {#chapter-1}
 
+When the page opens, it shows a white sheet and, below it, a Replay button
+and two number fields, *Edge pass (s)* and *Pixel pass (s)*. First, thin
+near-black lines appear one after another, as if one pen were tracing the
+outlines in the photo. After a short pause, the photo itself appears: first
+right along the lines, then farther and farther from them, until the large
+empty areas fill in. During the last part the lines fade out, so the page
+ends with the plain photo.
+
+![Six moments of one run with the default durations, on the synthetic scene
+of the companion document's stage figure. The time is counted from page load
+or Replay.](images/animation-filmstrip.svg){alt="Six frames of one run on a
+synthetic scene with a house, a tree, a sun and a path. At 2 s, the outline of
+the tree and part of the horizon are drawn as thin dark lines on white. At
+5 s, most of the house outline is also drawn. At 8.2 s, during the pause, all
+outlines are drawn and no pixels are shown. At 10 s, the colors of the scene
+appear in bands along the lines; the areas far from the lines are still
+white. At 12.5 s, the bands are wider and only the largest open areas are
+still white. At 15 s, the whole image is shown and the lines are gone."}
+
+Two kinds of data, computed in Swift, drive this. A *stroke* is a list of
+points that the pen draws as connected straight segments; the strokes follow
+the edges found in the image. A *reveal level*, one number from 0 to 255 per
+pixel, grows with the pixel's distance to the nearest stroke. The page shows
+the pixels in order of increasing level.
+
 The page plays two passes, one after the other:
 
 ```
@@ -70,6 +95,17 @@ play()
 end: the whole image is on the pixel canvas; the stroke canvas is transparent
 ```
 
+![The same run as a function of time: which pass is active, how much of the
+strokes and of the pixels is shown, and the opacity of the stroke
+layer.](images/animation-timeline.svg){alt="Four tracks over a shared time
+axis from 0 to 14.4 seconds. Track 1: the edge pass from 0 to 8 s, the pause
+from 8 to 8.4 s, and the pixel pass from 8.4 to 14.4 s. Track 2: the share of
+the total stroke length drawn rises in a straight line from 0 at 0 s to 100%
+at 8 s, then stays at 100%. Track 3: the share of pixels revealed is 0 until
+8.4 s, jumps to 6% (the level-0 pixels), then rises in a straight line to
+100% at 14.4 s. Track 4: the opacity of the stroke layer is 1 until 12.0 s,
+then falls in a straight line to 0 at 14.4 s."}
+
 The work is split between computation ahead of time in Swift and scheduling
 in the browser:
 
@@ -87,6 +123,41 @@ it receives them and reveals pixels in the order the levels dictate. Every
 choice about *what* appears first is made in Swift; the player only decides
 *when*.
 
+### 1.1 Browser graphics used by the player {#section-1-1}
+
+* **Canvas.** A `<canvas>` element is a grid of pixels on the page that a
+  script can draw on. Its *backing store* is that grid, `canvas.width` by
+  `canvas.height` pixels. CSS can display the canvas at another size; the
+  browser then scales the whole grid.
+* **2D context and paths.** A script draws through the object returned by
+  `canvas.getContext("2d")`. Line drawing works like a pen plotter:
+  `beginPath()` starts an empty path, `moveTo(x, y)` moves the pen to a point
+  without drawing, `lineTo(x, y)` adds a straight segment from the current
+  point, and `stroke()` paints every segment of the path at once, using the
+  current `lineWidth`, `strokeStyle` (color), `lineCap` and `lineJoin`. The
+  segments that follow one `moveTo` form a *subpath*. Painted pixels stay on
+  the canvas until `clearRect` erases them.
+* **Pixel buffers.** An `ImageData` holds a plain byte array with 4 bytes per
+  pixel: red, green, blue and alpha, each 0 to 255. Alpha is the opacity: 0
+  is fully transparent, 255 fully opaque. Pixels are stored row by row from
+  the top left (*row-major* order), so pixel `(x, y)` starts at byte
+  `4 * (y * width + x)`. `getImageData` copies canvas pixels into such an
+  array; `putImageData` copies an array onto the canvas and replaces the
+  pixels that were there.
+* **Animation frames.** `requestAnimationFrame(f)` asks the browser to call
+  `f` once, just before it next repaints the screen (typically 60 or 120
+  times per second), and passes it the time of that frame in milliseconds.
+  To keep animating, `f` calls `requestAnimationFrame(f)` again.
+* **Stacking and opacity.** Elements can be placed on top of each other.
+  Where the top canvas is transparent, the one below shows through. The CSS
+  `opacity` property (0 to 1) makes a whole element see-through without
+  changing its pixels.
+* **Promises and `await`.** A *promise* stands for a result that is not
+  ready yet, such as a decoded image. Inside an `async` function, `await p`
+  suspends the function until `p` has its result, and returns that result.
+  Meanwhile the browser keeps running other code, such as animation frames
+  and click handlers. Calling `resolve(value)` gives a promise its result.
+
 ---
 
 ## 2. Data flow from the plan to the player {#chapter-2}
@@ -94,11 +165,15 @@ choice about *what* appears first is made in Swift; the player only decides
 ### 2.1 From the image to the plan {#section-2-1}
 
 `ImageAnimationCLI.main()` decodes the image, downscales it so that no side
-exceeds `--max-size` (default 800), builds an `AnimationPlan`, and passes the
-plan and the same `RGBAImage` to `SiteWriter.write(_:image:to:)`.
+exceeds `--max-size` (default 800), and runs the pipeline with
+`PipelineStages.init(image:options:)`, which keeps the result of every step
+(`--intermediates` writes them as PNG files). It then builds the plan with
+`AnimationPlan.init(stages:)`, which keeps only the size, the strokes and the
+reveal levels, and passes the plan and the same `RGBAImage` to
+`SiteWriter.write(_:image:to:)`. `AnimationPlan.init(image:options:)` does
+both steps in one call.
 
-`AnimationPlan.init(image:options:)` runs the pipeline through
-`PipelineStages.init(image:options:)`, which keeps the result of every step:
+The pipeline:
 
 ```
 RGBAImage
@@ -116,10 +191,11 @@ The traced strokes feed both outputs. The edge pass gets them simplified and
 ordered; the reveal levels are computed from their unsimplified pixels. Three
 consequences follow:
 
-* **The fill starts at the drawn lines.** Simplification moves no traced
-  pixel farther than `simplifyTolerance` (0.8 px) from the simplified
-  polyline ([Section 10.3](image-processing.html#section-10-3)), so the
-  pixels at level 0 lie within 0.8 px of a drawn line.
+* **The fill starts at the drawn lines.** Every traced pixel lies within
+  `simplifyTolerance` (0.8 px) of the simplified polyline (a list of points
+  joined by straight segments) that is drawn
+  ([Section 9.3](image-processing.html#section-9-3)), so the pixels at
+  level 0 lie within 0.8 px of a drawn line.
 * **Dropped strokes do nothing.** A stroke shorter than `minStrokeLength` is
   neither drawn nor used as a starting point for the fill. The comment in
   `PipelineStages.init` gives this as the reason for measuring from traced
@@ -138,6 +214,11 @@ files, and writes `data.js`, a single statement:
 ```js
 window.ANIMATION_DATA = {"height":534,"image":"data:image/jpeg;base64,...","revealLevels":"...","strokes":[[303,57,305,72,...],...],"width":800};
 ```
+
+*Base64* writes binary data as text: every 3 bytes become 4 characters from
+`A`–`Z`, `a`–`z`, `0`–`9`, `+` and `/`, so it costs 4/3 characters per byte.
+A *data URL*, `data:<type>;base64,<data>`, contains a whole file instead of
+pointing to one.
 
 | Field | JSON type | Encoding |
 |-------|-------|----------------------------|
@@ -169,12 +250,16 @@ Each encoding keeps the file small and simple to decode:
   base64 would cost `16/3` characters per pixel (about 2.3 MB for 800 x 534);
   a JPEG of a photograph is about a tenth of that. The price is JPEG
   artifacts in the revealed colors
-  ([Section 13.6](image-processing.html#section-13-6)). The JPEG is
+  ([Section 12.6](image-processing.html#section-12-6)). The JPEG is
   encoded from the same downscaled `RGBAImage` as the plan, so its size
   matches `width` and `height`.
 
-Sizes in an example output (800 x 534 pixels, 640 strokes, 5,463 points; the
-numbers vary with the image and the options):
+The numbers in this document come from one example: a 1280 x 854 night
+photograph of a bridge (not included in the repository), downscaled to
+800 x 534 pixels and processed with the default options. It gives 640
+strokes with 5,463 points, 25,459 level-0 pixels (6.0%), and a largest
+distance to a stroke of 119 px ([Section 5.1](#section-5-1)). Other images
+and options give other numbers. The sizes of its `data.js`:
 
 | Field | Size | Share |
 |-------|------|-------|
@@ -195,16 +280,23 @@ for each `/` of the base64 strings.
 
 ### 2.3 Why the image is a data URL {#section-2-3}
 
+An *origin* is the scheme, host and port of a URL:
+`https://example.com/a.png` and `https://example.com/b.js` share the origin
+`https://example.com`. A page may draw an image from any origin on a canvas,
+but once it draws one from another origin, the canvas is *tainted*: reading
+its pixels with `getImageData` throws a `SecurityError`. This stops a page
+from reading, for example, a private image from another site.
+
 The pixel pass needs the decoded pixels of the image, which the player reads
-back from a canvas with `getImageData` in `loadPixels`. A canvas that has had
-a cross-origin image drawn on it is *tainted*, and `getImageData` on it throws
-a `SecurityError`.
+back from a canvas with `getImageData` in `loadPixels`, so that canvas must
+not be tainted.
 
 The site is meant to work when `index.html` is opened directly from disk.
-Browsers give `file://` pages an opaque origin (Chromium) or treat each file
-as its own origin (Firefox), so an `<img>` loaded from a separate file such as
-`photo.jpg` counts as cross-origin and taints the canvas. An image loaded
-from a `data:` URL is same-origin, so the canvas stays readable. The comment in
+Browsers give `file://` pages an opaque origin, which matches no other
+origin (Chromium), or treat each file as its own origin (Firefox), so an
+`<img>` loaded from a separate file such as `photo.jpg` counts as
+cross-origin and taints the canvas. An image loaded from a `data:` URL is
+same-origin, so the canvas stays readable. The comment in
 `SiteWriter.write` states this reason: "A data URL keeps the player's canvas
 untainted, so it can read pixels back even when opened from file://."
 
@@ -220,9 +312,12 @@ payload is written as JavaScript that assigns a global:
 <script src="player.js"></script>
 ```
 
-The same constraint explains why `player.js` is a classic script with
-`"use strict"` rather than an ES module: Chromium-based browsers load
-`type="module"` scripts in CORS mode, which fails for `file://` URLs.
+The same constraint explains why `player.js` is a classic script (a plain
+`<script src>`) with `"use strict"`, rather than an ES module
+(`<script type="module">`, which supports `import`). Chromium-based browsers
+fetch module scripts with CORS, the protocol by which a server grants other
+origins access. A `file://` URL has no server to grant it, so the load
+fails.
 
 Both scripts sit at the end of `<body>`, so they run after the canvases and
 controls exist, and `data.js` runs first, so `window.ANIMATION_DATA` is set
@@ -240,9 +335,10 @@ between runs:
 3. `sortByLevel(Uint8Array.fromBase64(data.revealLevels))` computes the pixel
    reveal order, a `Uint32Array`, and the number of level-0 pixels
    ([Section 5.2](#section-5-2)).
-4. `loadPixels(data.image)` starts decoding the JPEG and returns a promise of
-   its RGBA bytes. The promise is not awaited here, so decoding overlaps the
-   edge pass, and the pixel pass normally starts without waiting.
+4. `loadPixels(data.image)` starts decoding the JPEG and immediately returns
+   a promise of its RGBA bytes. Nothing waits for it here, so decoding runs
+   while the edge pass plays, and the bytes are normally ready when the
+   pixel pass needs them.
 5. Registers `play` as the click handler of the Replay button and calls
    `play()`.
 
@@ -253,13 +349,21 @@ load uses the same order. Reloading the page shuffles again.
 
 ## 3. Which edges are drawn first {#chapter-3}
 
+Between two strokes the pen *jumps*: it leaves the last point of one stroke
+and appears at the first point of the next. The player does not draw jumps
+and gives them no time ([Section 3.5](#section-3-5)), so the order decides
+only where the pen appears next, not how long the pass lasts. The strokes
+can be drawn in any order and each in either direction; Sections 3.2 and 3.3
+describe the two orders the code offers.
+
 ### 3.1 From edge pixels to drawable strokes {#section-3-1}
 
 Three steps run before any ordering: tracing, filtering and simplification.
 
 **Tracing** (`EdgeMap.traceStrokes(minLength:)`,
-[Chapter 9](image-processing.html#chapter-9)) turns the
-edge map into strokes, each an 8-connected chain of pixels:
+[Chapter 8](image-processing.html#chapter-8)) turns the
+edge map into strokes, each an 8-connected chain of pixels (each pixel
+touches the next at a side or a corner):
 
 * Walks start from endpoints (pixels with one edge neighbor) before any
   other pixel, so an open curve becomes one stroke instead of two halves.
@@ -273,11 +377,13 @@ edge map into strokes, each an 8-connected chain of pixels:
 
 **Filtering.** `traceStrokes(minLength:)` drops strokes with fewer than
 `minStrokeLength` pixels (default 12, `--min-stroke`;
-[Section 9.6](image-processing.html#section-9-6)).
+[Section 8.6](image-processing.html#section-8-6)).
 
 **Simplification.** `PipelineStages.init` replaces each stroke with its
-Ramer-Douglas-Peucker simplification at `simplifyTolerance` (0.8 px, no CLI
-flag; [Chapter 10](image-processing.html#chapter-10)).
+Ramer-Douglas-Peucker simplification: a subset of its points, chosen so that
+every dropped point lies within `simplifyTolerance` (0.8 px, no CLI flag) of
+the straight segment that replaces it
+([Chapter 9](image-processing.html#chapter-9)).
 In the example output, the strokes have 5,463 points in total, 8.5 per stroke
 on average.
 
@@ -302,7 +408,7 @@ Doing all three before ordering has these effects:
 
 `StrokeOrder.nearest` is the default. `orderedByNearestEndpoint()` builds a
 greedy nearest-neighbor tour
-([Section 11.2](image-processing.html#section-11-2)):
+([Section 10.2](image-processing.html#section-10-2)):
 
 ```
 first := the longest stroke (first of equal maxima), in its traced direction
@@ -313,6 +419,30 @@ while strokes remain:
     if it is a last point: reverse that stroke
     append the stroke; pen := its last point
 ```
+
+**Example.** Three strokes, in traced order: A from (0,0) to (10,0), length
+10; B from (11,5) to (11,1), length 4; C from (0,3) to (4,3), length 4.
+
+1. A is the longest, so it comes first, as traced. The pen ends at (10,0).
+2. From (10,0): B's start is 5.10 away, B's end 1.41, C's start 10.44, C's
+   end 6.71. B's end is nearest, so B is reversed and drawn from (11,1) to
+   (11,5).
+3. From (11,5): C's start is 11.18 away, C's end 7.28. C is reversed and
+   drawn from (4,3) to (0,3).
+
+The jumps total 1.41 + 7.28 = 8.69 px. `longest`
+([Section 3.3](#section-3-3)) draws A, B, C as traced (B and C tie and keep
+their order), with jumps of 5.10 + 11.18 = 16.28 px.
+
+![The example drawn in both orders.](images/stroke-orders.svg){alt="Two
+panels on the same grid, x from 0 to 11 to the right and y from 0 to 5
+downward. Left, nearest: stroke 1 is A from (0,0) to (10,0); a jump of 1.41
+leads to (11,1); stroke 2 is B reversed, from (11,1) down to (11,5); a jump
+of 7.28 leads to (4,3); stroke 3 is C reversed, from (4,3) to (0,3). Jumps
+total 8.69 px. Right, longest: stroke 1 is A; a jump of 5.10 leads to
+(11,5); stroke 2 is B as traced, from (11,5) up to (11,1); a jump of 11.18
+leads to (0,3); stroke 3 is C as traced, from (0,3) to (4,3). Jumps total
+16.28 px."}
 
 Implementation details that decide the result:
 
@@ -325,7 +455,8 @@ Implementation details that decide the result:
   point, so the end is never *strictly* closer than the start. Reversing a
   loop would only change the drawing direction anyway.
 * **The first stroke is never reversed.** It is drawn in its traced direction,
-  which depends on which end `traceStrokes` reached first.
+  starting where `traceStrokes` began its walk: for an open curve, usually
+  the endpoint that comes first in scan order.
 
 **On screen**, each stroke begins close to where the previous one ended, so
 the drawing spreads from the first stroke into neighboring areas, much like
@@ -378,9 +509,9 @@ Two details of `nearest` matter for how it looks:
   stroke.
 * **Reversing strokes.** Considering both ends gives every stroke two
   possible entry points, so each greedy choice is at least as short as with
-  start points alone. The traced
-  direction carries no meaning (it depends on which end the tracer reached
-  first), so reversing a stroke changes nothing else.
+  start points alone. The traced direction carries no meaning (it depends
+  only on where the walk began), so reversing a stroke changes nothing
+  else.
 
 ### 3.5 What the order does not account for {#section-3-5}
 
@@ -392,7 +523,7 @@ Two details of `nearest` matter for how it looks:
   pen appears next.
 * **Jump length is not bounded.** The greedy tour minimizes each jump
   locally, not the total, and does not avoid long jumps
-  ([Section 11.2](image-processing.html#section-11-2)).
+  ([Section 10.2](image-processing.html#section-10-2)).
 * **Junctions.** Tracing ends a branch on a junction pixel, which usually lies
   in the middle of another stroke. The ordering only considers stroke
   endpoints, so a branch is not drawn when the pen passes its junction. It is
@@ -446,7 +577,7 @@ in the same order as the running `start`, so the last stroke ends at exactly
 
 Measuring progress in distance along the strokes (arc length) makes the pen
 move at constant speed; the mathematics is in
-[Section 13.5](image-processing.html#section-13-5). The alternatives
+[Section 12.5](image-processing.html#section-12-5). The alternatives
 would look uneven. After simplification, straight parts of a stroke are a few
 long segments and curves are many short ones. Advancing by a fixed number of
 points per frame would race along straight lines and crawl through curves,
@@ -463,6 +594,14 @@ const drewEdges = await animate(run, edgeMs, (from, to) => {
   cursor = drawStrokes(cursor, from * totalLength, to * totalLength);
 });
 ```
+
+`animate(run, duration, step)` ([Section 7.1](#section-7-1)) calls
+`step(from, to)` once per animation frame until `duration` milliseconds have
+passed. `from` and `to` are the progress, between 0 and 1, at the previous
+frame and at the current one, so each call covers exactly the time since the
+last call. `run` is the number of the current run of `play`. A Replay starts
+a new run, and `animate` then stops and returns `false`
+([Section 7.4](#section-7-4)).
 
 The pen speed is `totalLength / edgeMs`. It depends on the image: a drawing
 with twice the total stroke length moves twice as fast in the same duration.
@@ -489,8 +628,9 @@ function drawStrokes(cursor, from, to) {
 
 `cursor` is the index of the first stroke not yet fully drawn. Strokes before
 it are never visited again. A frame visits the stroke at the cursor and every
-following stroke that starts by `to`, and stops at the first one that ends
-after `to`:
+following stroke whose `start` is at or before `to`. It stops at the first
+stroke that ends after `to`; that stroke stays partly drawn and becomes the
+new cursor:
 
 ```
 pen distance  0                                                          totalLength
@@ -526,7 +666,14 @@ function traceRange({ points, offsets }, a, b) {
     const span = l1 - l0 || 1;
     const t0 = Math.max(0, (a - l0) / span);
     const t1 = Math.min(1, (b - l0) / span);
-    // ... moveTo the point at t0 (first segment only), lineTo the point at t1
+    const x0 = points[2 * j - 2], y0 = points[2 * j - 1];
+    const x1 = points[2 * j], y1 = points[2 * j + 1];
+    // +0.5 puts the line through pixel centers.
+    if (!penDown) {
+      strokeContext.moveTo(x0 + (x1 - x0) * t0 + 0.5, y0 + (y1 - y0) * t0 + 0.5);
+      penDown = true;
+    }
+    strokeContext.lineTo(x0 + (x1 - x0) * t1 + 0.5, y0 + (y1 - y0) * t1 + 0.5);
   }
 }
 ```
@@ -545,11 +692,30 @@ function traceRange({ points, offsets }, a, b) {
   result.
 * A frame starts with the exact interpolated point where the previous frame
   stopped, so consecutive pieces meet exactly.
+* `penDown` makes only the first segment of the piece start with `moveTo`;
+  the following segments continue the subpath with `lineTo`.
+
+**Example.** Take the stroke (0,0), (3,4), (3,10) of
+[Example 12.2](image-processing.html#section-12-5), with `offsets`
+(0, 5, 11) and `start` 100. A frame with `from = 102` and `to = 108` calls
+`traceRange(stroke, 2, 8)`:
+
+| Segment | `l0`, `l1` | `t0` | `t1` | Calls |
+|---|---|---|---|---|
+| (0,0) to (3,4) | 0, 5 | 2/5 = 0.4 | min(1, 8/5) = 1 | `moveTo(1.2, 1.6)`, `lineTo(3, 4)` |
+| (3,4) to (3,10) | 5, 11 | max(0, −3/6) = 0 | 3/6 = 0.5 | `lineTo(3, 7)` |
+
+The next frame, with `to = 114`, calls `traceRange(stroke, 8, 14)`. The
+first segment ends at 5 < 8 and is skipped. In the second, `t0 = 0.5` and
+`t1 = min(1, 9/6) = 1`, giving `moveTo(3, 7)` and `lineTo(3, 10)`, so the new
+piece starts exactly where the last one stopped. The stroke ends at
+111 ≤ 114, so `drawStrokes` moves the cursor on. (The real calls add 0.5 to
+every coordinate; see [Section 4.5](#section-4-5).)
 
 ### 4.5 Line style {#section-4-5}
 
-The top level of `player.js` sets the stroke style once, after creating the
-context. Nothing resets it between runs; `clearRect` does not:
+The top level of `player.js` sets the stroke style once, after sizing the
+canvas and creating the context:
 
 ```js
 strokeContext.lineWidth = Math.max(1, Math.min(width, height) / 400);
@@ -557,6 +723,10 @@ strokeContext.lineCap = "round";
 strokeContext.lineJoin = "round";
 strokeContext.strokeStyle = "#1d1d1f";
 ```
+
+Setting `canvas.width` or `canvas.height` would reset the style to the
+defaults, but that happens only once, before this code. `clearRect`, which
+each run uses to erase the canvas, leaves the style alone.
 
 * **Half-pixel offset.** `traceRange` adds 0.5 to every coordinate. Pixel
   `(x, y)` covers the square from `(x, y)` to `(x + 1, y + 1)` in canvas
@@ -569,16 +739,51 @@ strokeContext.strokeStyle = "#1d1d1f";
   line keeps the same thickness relative to the image at any image size,
   except for images whose shorter side is under 400 px, where the 1-pixel
   minimum applies.
-* **Round caps and joins.** Each frame draws a separate piece, and frame
+* **Round caps and joins.** The *cap* is the shape drawn at the two ends of
+  a subpath: `butt`, the default, ends the line flat at the end point;
+  `round` adds a half disc. The *join* is the shape drawn where two segments
+  of one subpath meet. Each frame draws a separate piece, and frame
   boundaries fall at arbitrary places, including at corners. With butt caps,
-  a boundary at a corner would leave a wedge-shaped notch on the outside of
-  the corner. With round caps, the end of one piece and the start of the next
-  form a full disc there, which is the same shape a round join produces
-  inside a single path. The drawing therefore looks the same wherever the
-  frame boundaries fall. The anti-aliased rim of two overlapping caps is
-  composited twice, which darkens it very slightly; at this line width that
-  is hard to see.
+  a boundary at a corner would leave a notch on the outside of the corner.
+  With round caps, the end of one piece and the start of the next form a
+  full disc there, which is the same shape a round join produces inside a
+  single path. The drawing therefore looks the same wherever the frame
+  boundaries fall. The semi-transparent edge pixels of two overlapping caps
+  are painted over each other twice, which darkens them very slightly; at
+  this line width that is hard to see.
 * **Color.** `#1d1d1f`, a near-black, hard-coded.
+
+![The half-pixel offset: the same 1-pixel line drawn along pixel edges and
+along pixel centers.](images/half-pixel.svg){alt="Two grids of 5 by 3 pixel
+squares with canvas coordinates 0 to 5 across and 0 to 3 down. Left: a 1
+pixel wide line along y = 1 covers the band from y = 0.5 to 1.5, half of
+row 0 and half of row 1, so both rows are painted mid-gray. Right: the line
+along y = 1.5 covers the band from y = 1 to 2, exactly row 1, which is
+painted black; rows 0 and 2 stay white."}
+
+![A frame boundary on a corner, with each cap style.](images/line-caps.svg){alt="Three
+panels, each with a thick dark line that runs right and then turns 90
+degrees down. Left: one path with a round join; the outer corner is rounded.
+Middle: two pieces that end at the corner, with butt caps; a square on the
+outside of the corner is missing, outlined in red. Right: the same two
+pieces with round caps; their half discs fill the corner and the result
+looks the same as the left panel."}
+
+### Check your understanding
+
+1. A drawing has 12,000 px of strokes and an 8 s edge pass. How far does the
+   pen move per frame on a 60 Hz display?
+2. A frame puts the pieces of several strokes into one path. Why does no
+   line appear across the jump between them?
+
+<details>
+<summary>Answers</summary>
+
+1. 12,000 / 8 = 1,500 px per second, so 1,500 / 60 = 25 px per frame.
+2. Each `traceRange` starts its piece with `moveTo`, which begins a new
+   subpath without drawing.
+
+</details>
 
 ---
 
@@ -586,19 +791,33 @@ strokeContext.strokeStyle = "#1d1d1f";
 
 ### 5.1 Reveal levels {#section-5-1}
 
-`PipelineStages.init` computes, for every pixel, the Euclidean distance to the
-nearest traced stroke pixel ([Chapter 12](image-processing.html#chapter-12))
-and scales it so that the farthest pixel gets 255
-([Section 13.1](image-processing.html#section-13-1)). Level
-0 holds the traced pixels. Without any traced stroke, every level is 0 and
-the pass dissolves the whole image in random order.
+`PipelineStages.init` computes, for every pixel, the Euclidean distance `D`
+to the nearest traced stroke pixel
+([Chapter 11](image-processing.html#chapter-11)) and scales it so that the
+farthest pixel gets 255: `level = round(255 * D / D_max)`, where `D_max` is
+the largest distance in the image
+([Section 12.1](image-processing.html#section-12-1)). One level therefore
+spans `D_max / 255` pixels of distance. Level 0 holds the traced pixels, and
+also any pixel closer than `D_max / 510` to one; that adds pixels only when
+the farthest pixel lies more than 510 px from every stroke. In the example,
+`D_max` is 119 px, so one level spans 0.47 px.
 
-The exact Euclidean distance makes the fill front round and parallel to the
+Without any traced stroke, every level is 0. The edge pass then shows a blank
+canvas for its whole duration. Because `play` copies all level-0 pixels
+before the first frame of the pixel pass ([Section 5.4](#section-5-4)), the
+whole image appears at once when the pixel pass starts.
+
+The *front* is the boundary between the revealed pixels and the blank ones.
+The exact Euclidean distance makes the front round and parallel to the
 strokes instead of diamond- or square-shaped
-([Section 12.2](image-processing.html#section-12-2)).
+([Section 11.2](image-processing.html#section-11-2)).
 
 How the pixels spread over the levels decides how the pass looks. In the
-example output (level 0 appears at once, [Section 5.4](#section-5-4)):
+example output (level 0 appears at once, [Section 5.4](#section-5-4)), the
+time column is when the last pixel of those levels appears:
+(share − 6.0%) / 94.0% × 6 s, because level 0 costs no time and the other
+94.0% of the pixels are spread evenly over the 6 s. For levels 0 to 10:
+(43.8 − 6.0) / 94.0 × 6 = 2.41 s.
 
 | Levels | Share of pixels | Time in a 6 s pass |
 |--------|-----------------|--------------------|
@@ -610,15 +829,17 @@ example output (level 0 appears at once, [Section 5.4](#section-5-4)):
 | 0 to 100 | 92.2% | 5.50 s |
 | 0 to 200 | 98.6% | 5.91 s |
 
-Level 1 holds no pixel in this example. Distances to the nearest traced pixel
-take discrete values (0, 1, 1.41, 2, 2.24, ...). Here a level is narrower
-than a pixel, so some levels fall between two possible distances and stay
-empty.
+Level 1 holds no pixel in this example. Distances between pixels take only
+discrete values (0, 1, 1.41, 2, 2.24, ...), with nothing between 0 and 1. A
+pixel at distance 1 gets level `round(255 / D_max)` = `round(2.14)` = 2, so no
+pixel lands on level 1. The same happens whenever `D_max` is below 170 px,
+where `round(255 / D_max)` is at least 2. Other levels can stay empty in the
+same way, wherever a level falls between two possible distances.
 
 ### 5.2 Sorting pixels by level {#section-5-2}
 
 `sortByLevel` (player.js) is a counting sort
-([Section 13.2](image-processing.html#section-13-2)):
+([Section 12.2](image-processing.html#section-12-2)):
 
 ```js
 function sortByLevel(levels) {
@@ -638,17 +859,33 @@ function sortByLevel(levels) {
 * Counting into `bucketStart[level + 1]` and taking prefix sums leaves the
   start of each level's bucket in `bucketStart[level]`, and `N` in
   `bucketStart[256]`, which is also the end of the last bucket.
-* `order` is a `Uint32Array` of pixel indices (`y * width + x`), exactly 4
-  bytes per index.
+* `order` holds pixel indices (`y * width + x`). It is a `Uint32Array`, a
+  fixed block of 32-bit unsigned integers: 4 bytes per index (1.7 MB for the
+  example's 427,200 pixels), enough for any index below 2^32.
 * With 256 keys, the sort is linear in the number of pixels, which matters
   because it runs on every pixel at page load.
 * `bucketStart[1]`, the end of the level-0 bucket, is the number of level-0
   pixels, which `play` copies in one step ([Section 5.4](#section-5-4)).
 
+Counting level `l` into slot `l + 1` shifts the counts by one, so that after
+the prefix sums, slot `l` holds the number of pixels below level `l`: where
+level `l` starts. An example with the levels of
+[Example 12.1](image-processing.html#section-12-2), (2, 0, 1, 0, 2, 1, 0, 2)
+for pixels 0 to 7:
+
+* Counting gives `bucketStart` = (0, 3, 2, 3, 0, ...).
+* The prefix sums give (0, 3, 5, 8, 8, ..., 8), so level 0 fills positions
+  0–2, level 1 positions 3–4, level 2 positions 5–7, and
+  `bucketStart[256]` = 8 = N.
+* Placing the pixels gives `order` = (1, 3, 6 | 2, 5 | 0, 4, 7), and
+  `level0Count` = `bucketStart[1]` = 3.
+* The shuffle then reorders each group, for example to
+  (6, 1, 3 | 5, 2 | 4, 7, 0).
+
 ### 5.3 Shuffling within a level {#section-5-3}
 
 After sorting, each bucket is shuffled independently with a Fisher-Yates
-shuffle ([Section 13.3](image-processing.html#section-13-3)):
+shuffle ([Section 12.3](image-processing.html#section-12-3)):
 
 ```js
 function shuffle(array, begin, end) {
@@ -659,11 +896,20 @@ function shuffle(array, begin, end) {
 }
 ```
 
-The counting sort leaves each bucket in scan order. Revealed in that order, a
-level, a thin band around every stroke, would fill from the top of the image
-to the bottom, and the pass would show a new top-to-bottom wipe for every
-level. After the shuffle, each band appears as random noise that fills in,
-which reads as the image dissolving outward from the lines.
+The counting sort leaves each bucket in scan order: top row first, left to
+right. Each level is a thin band around every stroke. Revealed in scan
+order, each band would fill from the top of the image to the bottom, and the
+pass would show a new top-to-bottom wipe for every level. After the shuffle,
+each band fills in as random dots, which reads as the image dissolving
+outward from the lines.
+
+![One level halfway through its reveal, in scan order and
+shuffled.](images/scan-vs-shuffle.svg){alt="Two 16 by 10 pixel grids, each
+with one diagonal stroke and the pixels of one level around it, the pixels
+1.5 to 3 px from the stroke. In both, half of these pixels are revealed.
+Left, scan order: the revealed pixels are the upper half of the band, so the
+band fills from top to bottom. Right, shuffled: the revealed pixels are
+scattered over the whole band."}
 
 The shuffle stays within a level, so the order between levels is untouched:
 a level starts only after the previous one is complete. The front is as
@@ -697,7 +943,7 @@ After level 0, pixels appear at a constant rate of
 `animated.length / pixelMs`, but the front does not move at a constant
 speed. The time spent on a level is proportional to the
 number of pixels it holds
-([Section 13.4](image-processing.html#section-13-4) explains why that number
+([Section 12.4](image-processing.html#section-12-4) explains why that number
 shrinks with distance). In the example
 ([Section 5.1](#section-5-1)):
 
@@ -711,6 +957,16 @@ shrinks with distance). In the example
   rate as the others, they would take the first 0.36 s of a 6 s pass with
   little visible change.
 * Empty levels cost no time, because progress counts pixels, not levels.
+
+![The highest complete level during a 6 s pixel pass on the example
+photo, computed from its level histogram.](images/front-speed.svg){alt="A
+step line over a 6 s pixel pass. The x axis is the time since the pass
+started, the y axis the highest level whose pixels are all shown, from 0 to
+255. The line rises slowly: level 10 is complete at 2.41 s, level 50 at
+4.75 s and level 100 at 5.50 s. Then it shoots up to level 255 in the last
+0.5 s. A dashed straight line from level 0 at 0 s to level 255 at 6 s shows
+a front moving at constant speed. A shaded band from 3.6 to 6 s marks the
+time when the strokes fade."}
 
 Each pixel appears at full opacity in a single frame; there is no
 per-pixel fade. The soft look comes from the random order within a level.
@@ -726,16 +982,37 @@ per-pixel fade. The soft look comes from the random order within a level.
   `getImageData`. The JPEG has the same size as the plan, so the indices in
   `revealOrder` address both arrays. `loadPixels` draws with explicit
   `width` and `height`, so the source would match even if it did not.
-* **The copy**, `copyPixels`, takes red, green and blue from the source and sets alpha to
-  255 explicitly: the destination starts transparent, and the JPEG has no
-  alpha (transparent images are composited over white when decoded).
+* **The copy**, `copyPixels`, takes red, green and blue from the source and
+  writes 255 as alpha. The destination starts transparent, so alpha must be
+  written. The source alpha is also 255, because a JPEG has no transparency
+  (the Swift decoder composites transparent input over white,
+  [Section 1.5](image-processing.html#section-1-5)); writing the constant
+  makes the result opaque without depending on the source.
 * **`putImageData(frame, 0, 0)`** uploads the whole buffer every frame. It
-  replaces the canvas pixels directly, ignoring `globalAlpha` and
-  compositing, which is correct here because `frame` accumulates every pixel
-  revealed so far. The variant of `putImageData` that takes a dirty rectangle
+  replaces the canvas pixels directly: unlike drawing calls, it does not
+  blend with what is already there and ignores the context's transparency
+  setting `globalAlpha`. That is correct here because `frame` accumulates
+  every pixel revealed so far. The variant of `putImageData` that takes a dirty rectangle
   would not help: the shuffled pixels of a level are spread over the whole
   image, so the rectangle that bounds one frame's pixels covers nearly all
   of it.
+
+### Check your understanding
+
+1. An image has 10,000 pixels, 600 of them at level 0. How many pixels does
+   each frame of a 6 s pixel pass reveal on a 60 Hz display?
+2. What would the pixel pass look like without the shuffle?
+
+<details>
+<summary>Answers</summary>
+
+1. The 9,400 pixels above level 0 are spread over 6 × 60 = 360 frames:
+   about 26 per frame. The 600 level-0 pixels are copied before the first
+   frame.
+2. Each level would fill in scan order, so every level would sweep down
+   the image from top to bottom, as a new wipe for each level.
+
+</details>
 
 ---
 
@@ -754,7 +1031,8 @@ per-pixel fade. The soft look comes from the random order within a level.
 <body>  background: #f2efe8
 ```
 
-Both canvases have `grid-area: 1 / 1`, so they occupy the same cell and
+Both canvases have `grid-area: 1 / 1` (row 1, column 1 of a CSS grid), so
+they occupy the same cell and
 overlap exactly. With no `z-index`, the later element in the DOM,
 `#strokes`, paints on top.
 
@@ -791,8 +1069,8 @@ strokeCanvas.style.opacity = Math.min(1, (1 - to) / fadeFraction);
 
 The strokes stay fully visible while the area around them fills in, and fade
 out over the last 40% of the pass, while the far regions fill in. The fade
-follows the pixel progress, which is proportional to time, not the level
-being revealed; in the example, the fade starts between levels 10 and 25.
+follows time, not the level being revealed: in the example, it starts 3.6 s
+into the pass, while levels 10 to 25 are being revealed.
 At progress 1 the opacity is exactly 0, and the final image shows no trace
 of the strokes. `play` resets the opacity to 1 at the start of every run.
 
@@ -805,11 +1083,32 @@ ratio, so the image and the controls fit in the window. Both canvases have
 the same intrinsic size, so they scale identically and stay aligned. Images
 smaller than the window are shown at their natural size.
 
+CSS sizes are measured in CSS pixels. On a high-density display, such as
+most phones and Mac laptops, one CSS pixel is 2 or 3 physical pixels wide;
+`window.devicePixelRatio` gives that factor. An 800 x 534 canvas shown at its
+natural size with `devicePixelRatio` 2 covers 1600 x 1068 physical pixels, so
+each canvas pixel is stretched over 2 x 2 of them.
+
 The player does not use `devicePixelRatio`. One canvas pixel is one image
 pixel, which keeps the pixel pass a one-to-one copy of the image, but it also
 means that on a high-density display the strokes are rasterized at image
 resolution and then magnified, so they look softer than lines drawn at
 device resolution ([Section 9.5](#section-9-5)).
+
+### Check your understanding
+
+1. What is the opacity of the stroke canvas at progress 0.75 of the pixel
+   pass?
+2. Why are the strokes not drawn on the pixel canvas?
+
+<details>
+<summary>Answers</summary>
+
+1. $\min(1, (1 - 0.75) / 0.4) = 0.625$.
+2. `putImageData` replaces the pixels of the canvas, so every frame of the
+   pixel pass would erase the strokes.
+
+</details>
 
 ---
 
@@ -837,8 +1136,10 @@ function animate(run, duration, step) {
 }
 ```
 
-* `requestAnimationFrame` runs `tick` once per displayed frame, just before
-  the browser renders it.
+* `requestAnimationFrame(tick)` schedules a single call of `tick`, just
+  before the browser next paints the screen, and passes it that frame's
+  timestamp `now`. `tick` requests the next frame itself, as long as progress
+  is below 1; that is what makes it run once per displayed frame.
 * Progress is elapsed time divided by the duration, not a frame count, so
   each pass lasts its duration at any frame rate.
 * `step(previous, progress)` receives the interval covered since the last
@@ -856,15 +1157,18 @@ The progress is clamped to [0, 1]:
 
 * **Lower bound.** `start` is taken with `performance.now()` when `animate` is
   called, but the timestamp passed to a `requestAnimationFrame` callback
-  marks the start of the frame, which can be slightly earlier than that call.
-  The first progress could then be negative. The clamp keeps the step
-  functions within the ranges they index: pen distances in
-  [0, `totalLength`] and slice bounds in [0, `N`]. The code comment
-  documents this case.
+  marks the start of the frame, which can be slightly earlier than that call,
+  so the first progress can be negative. In the pixel pass that would be a
+  real bug, because `subarray` counts a negative index from the end of the
+  array. In the example, a first progress of −0.001 would give
+  `end = Math.round(-0.001 * 401741) = -402`, and
+  `animated.subarray(0, -402)` holds all but the last 402 pixels: the first
+  frame would reveal almost the whole image. The clamp prevents this. The
+  code comment documents this case.
 * **Upper bound.** The last frame usually arrives after the duration has
   elapsed. Clamping to exactly 1 guarantees a final call with `to == 1`: the
-  pen reaches `totalLength`, the pixel slice ends at `N`, and the opacity is
-  0.
+  pen reaches `totalLength`, the pixel slice ends at `animated.length`, so
+  every pixel is shown, and the opacity is 0.
 
 ### 7.3 The sequence in play {#section-7-3}
 
@@ -887,8 +1191,10 @@ async function play() {
 }
 ```
 
-* **The pause** is an `animate` call with an empty step. Implemented this
-  way, it is cancelled by Replay through the same run check as the passes; a
+* **The pause** keeps the finished line drawing on screen for a moment
+  before the pixels start to appear, so the two passes read as separate
+  steps. It is an `animate` call with an empty step. Implemented this way,
+  it is cancelled by Replay through the same run check as the passes; a
   `setTimeout` would need its own cancellation.
 * **Waiting for the image.** `await sourcePixels` normally returns at once,
   because decoding started at load ([Section 2.5](#section-2-5)). If
@@ -900,6 +1206,11 @@ async function play() {
   starts a new run.
 
 ### 7.4 Replay and the run counter {#section-7-4}
+
+Because `await` suspends `play` instead of blocking the page, a click on
+Replay can start a second call of `play` while the first is still suspended
+inside `animate`. Both calls then exist at the same time; `currentRun` tells
+the old one to stop.
 
 `currentRun` counts calls to `play`. Each run keeps its own number in `run`,
 and every `tick` and the check after `await sourcePixels` compare it with
@@ -967,6 +1278,22 @@ current contents of the field.
   hiding the tab during the edge pass and returning later shows the finished
   drawing, then the pause and the full pixel pass.
 
+### Check your understanding
+
+1. Replay is clicked during the pause. What happens to the old run?
+2. The display drops to 30 Hz. Does the edge pass take longer?
+
+<details>
+<summary>Answers</summary>
+
+1. At the next frame, the `tick` of its pause sees `run !== currentRun`, and
+   `animate` returns `false`, so the old `play` returns before the pixel
+   pass.
+2. No. Progress comes from the elapsed time, so each frame draws twice as
+   much, and the pass ends on time.
+
+</details>
+
 ---
 
 ## 8. Performance {#chapter-8}
@@ -987,7 +1314,7 @@ pass duration; `f` the display frame rate.
 
 | Pass | Work per frame |
 |-----|-----------------------------------|
-| Edge | One `beginPath` and one `stroke`. `traceRange` loops over the strokes touched by the frame; for the stroke at the cursor it scans from its first segment, so a frame costs time proportional to that stroke's point count, not only to the new piece. Rasterization covers only the new piece. |
+| Edge | One `beginPath` and one `stroke`. `drawStrokes` visits the strokes touched by the frame, and `traceRange` scans each of them from its first segment. For the stroke at the cursor, which may already be partly drawn, that scan costs time proportional to its point count, not only to the new piece. Rasterization (turning the path into pixels) covers only the new piece. |
 | Pause | Nothing. |
 | Pixel | About `(N - n0) / (T * f)` pixel copies of 4 bytes, where `n0` level-0 pixels are copied once before the first frame; one `putImageData` of `4N` bytes, one style write. |
 
@@ -1084,7 +1411,9 @@ them twice, it can be split so that `PipelineStages.init` passes them in.
 ### 9.2 Other pen timings {#section-9-2}
 
 **Timed jumps.** Give each jump a duration proportional to its length, so
-that the pen visibly lifts and travels. Only `measureStrokes` and
+that the drawing pauses while the pen travels, unseen, to the next stroke.
+Nothing is drawn during a jump; the pause is the only visible effect. Only
+`measureStrokes` and
 `totalLength` change:
 
 ```js
@@ -1136,6 +1465,11 @@ revealLevels = grayscale.pixels.map { UInt8(($0 * 255).rounded()) }   // dark fi
 `255 - level` reveals light pixels first. A weighted sum of the distance
 level and the luma level combines both.
 
+The player shows all level-0 pixels at once when the pass starts
+([Section 5.4](#section-5-4)). With brightness levels, those are the pixels
+with luma below 1/510, wherever they are. To animate them too, map luma to
+1...255: `UInt8(1 + ($0 * 254).rounded())`.
+
 **A softer front** (`player.js` top level). Add random jitter to the levels
 before sorting. Pixels from neighboring levels then mix, and the dissolving
 band gets wider:
@@ -1148,6 +1482,11 @@ const { order: revealOrder, level0Count } = sortByLevel(levels);
 ```
 
 The clamps are required: a `Uint8Array` wraps values outside 0...255.
+
+The jitter also moves pixels into and out of level 0: pixels up to level 8
+can drop to 0 and appear at once, and traced pixels can rise above 0. To keep
+level 0 unchanged, jitter only the levels above 0 and clamp the result to
+1...255.
 
 **A constant front speed** (`sortByLevel` and `play`). Give each level the
 same time instead of each pixel. `sortByLevel` returns `bucketStart` as well,
@@ -1202,7 +1541,7 @@ meaning in image pixels.
 ## 10. How to tune it {#chapter-10}
 
 The processing parameters are explained in
-[Chapter 14](image-processing.html#chapter-14). This table lists
+[Chapter 13](image-processing.html#chapter-13). This table lists
 their effect on the animation.
 
 | Setting | Where | Edge pass | Pixel pass |
@@ -1234,7 +1573,7 @@ Settings without a CLI flag or page input:
 
 | Function | File | Sections |
 |------------------|-----------|-----------|
-| `AnimationPlan.init(image:options:)`, `PipelineStages.init(image:options:)` | AnimationPlan.swift | [2.1](#section-2-1), [3.1](#section-3-1), [5.1](#section-5-1) |
+| `AnimationPlan.init(image:options:)`, `AnimationPlan.init(stages:)`, `PipelineStages.init(image:options:)` | AnimationPlan.swift | [2.1](#section-2-1), [3.1](#section-3-1), [5.1](#section-5-1) |
 | `EdgeMap.traceStrokes(minLength:)` | StrokeTracing.swift | [3.1](#section-3-1) |
 | `Array<Point>.simplified(tolerance:)`, `length` | Polyline.swift | [3.1](#section-3-1), [3.3](#section-3-3) |
 | `Array<Stroke>.ordered(by:)`, `orderedByNearestEndpoint()` | StrokeOrdering.swift | [3.2](#section-3-2), [3.3](#section-3-3) |

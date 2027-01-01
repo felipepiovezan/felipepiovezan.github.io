@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Caps and joins at a frame boundary on a corner</title>
+<desc id="d">Three panels, each with a thick dark line that runs right and then turns 90 degrees down. Left: one path with a round join; the outer corner is rounded. Middle: two pieces that end at the corner, with butt caps; a square on the outside of the corner is missing, outlined in red. Right: the same two pieces with round caps; their half discs fill the corner and the result looks the same as the left panel.</desc>
+<style>.tick{font-size:11px;fill:#666666;font-variant-numeric:tabular-nums}.axis{font-size:12px;fill:#666666}.lab{font-size:12px;fill:#191919}.note{font-size:11.5px;fill:#666666}.head{font-size:12.5px;font-weight:600;fill:#191919}</style>
+<rect x="0.5" y="0.5" width="759" height="329" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">Caps and joins at a frame boundary on a corner</text>
+<text x="24" y="54" class="note">The line is enlarged. The white dot marks the corner point, where one frame's piece ends and the next frame's piece starts</text>
+<text x="40.00" y="96.00" text-anchor="start" class="head" >One path, round join</text>
+<path d="M60,150 L170,150 L170,270" fill="none" stroke="#1d1d1f" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="60" y1="150" x2="170" y2="150" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<line x1="170" y1="150" x2="170" y2="270" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<circle cx="170" cy="150" r="3.5" fill="#ffffff" stroke="#191919" stroke-width="1"/>
+<text x="280.00" y="96.00" text-anchor="start" class="head" >Two pieces, butt caps</text>
+<path d="M300,150 L410,150" fill="none" stroke="#1d1d1f" stroke-width="26" stroke-linecap="butt"/>
+<path d="M410,150 L410,270" fill="none" stroke="#1d1d1f" stroke-width="26" stroke-linecap="butt"/>
+<rect x="410" y="137.0" width="13.0" height="13.0" fill="none" stroke="#d92d20" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="431.00" y="141.00" text-anchor="start" class="lab" fill="#d92d20">notch</text>
+<line x1="300" y1="150" x2="410" y2="150" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<line x1="410" y1="150" x2="410" y2="270" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<circle cx="410" cy="150" r="3.5" fill="#ffffff" stroke="#191919" stroke-width="1"/>
+<text x="520.00" y="96.00" text-anchor="start" class="head" >Two pieces, round caps</text>
+<path d="M540,150 L650,150" fill="none" stroke="#1d1d1f" stroke-width="26" stroke-linecap="round"/>
+<path d="M650,150 L650,270" fill="none" stroke="#1d1d1f" stroke-width="26" stroke-linecap="round"/>
+<line x1="540" y1="150" x2="650" y2="150" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<line x1="650" y1="150" x2="650" y2="270" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+<circle cx="650" cy="150" r="3.5" fill="#ffffff" stroke="#191919" stroke-width="1"/>
+<text x="40.00" y="306.00" text-anchor="start" class="note" >The dashed white line is the path through the points; the width is painted half on each side of it.</text>
+</svg>

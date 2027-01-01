@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">One run of the player, second by second</title>
+<desc id="d">Four tracks over a shared time axis from 0 to 14.4 seconds. Track 1: the edge pass from 0 to 8 s, the pause from 8 to 8.4 s, and the pixel pass from 8.4 to 14.4 s. Track 2: the share of the total stroke length drawn rises in a straight line from 0 at 0 s to 100% at 8 s and then stays at 100%. Track 3: the share of pixels revealed is 0 until 8.4 s, jumps to 6% (the level-0 pixels), then rises in a straight line to 100% at 14.4 s. Track 4: the opacity of the stroke layer is 1 until 12.0 s, then falls in a straight line to 0 at 14.4 s.</desc>
+<style>.tick{font-size:11px;fill:#666666;font-variant-numeric:tabular-nums}.axis{font-size:12px;fill:#666666}.lab{font-size:12px;fill:#191919}.note{font-size:11.5px;fill:#666666}.head{font-size:12.5px;font-weight:600;fill:#191919}</style>
+<rect x="0.5" y="0.5" width="759" height="559" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">One run of the player, second by second</text>
+<text x="24" y="54" class="note">Default durations: 8 s edge pass, 0.4 s pause, 6 s pixel pass. Level 0 holds 6% of the pixels in the example</text>
+<text x="96.00" y="88.00" text-anchor="start" class="head" >Phase</text>
+<rect x="96.00" y="98" width="342.44" height="26" rx="4" fill="#257de0" fill-opacity="0.18" stroke="#257de0" stroke-width="1.5"/>
+<text x="268.22" y="115.00" text-anchor="middle" class="lab" >edge pass</text>
+<rect x="440.44" y="98" width="15.22" height="26" rx="4" fill="#666666" fill-opacity="0.18" stroke="#666666" stroke-width="1.5"/>
+<rect x="457.67" y="98" width="256.33" height="26" rx="4" fill="#f47230" fill-opacity="0.18" stroke="#f47230" stroke-width="1.5"/>
+<text x="586.83" y="115.00" text-anchor="middle" class="lab" >pixel pass</text>
+<text x="449.06" y="92.00" text-anchor="middle" class="note" >pause</text>
+<text x="96.00" y="170.00" text-anchor="start" class="head" >Share of the stroke length drawn</text>
+<line x1="96" y1="258.00" x2="716" y2="258.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="262.00" text-anchor="end" class="tick" >0</text>
+<line x1="96" y1="220.00" x2="716" y2="220.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="224.00" text-anchor="end" class="tick" >50%</text>
+<line x1="96" y1="182.00" x2="716" y2="182.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="186.00" text-anchor="end" class="tick" >100%</text>
+<line x1="96.00" y1="182" x2="96.00" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="182.11" y1="182" x2="182.11" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="268.22" y1="182" x2="268.22" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="354.33" y1="182" x2="354.33" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="440.44" y1="182" x2="440.44" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="526.56" y1="182" x2="526.56" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="612.67" y1="182" x2="612.67" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="716.00" y1="182" x2="716.00" y2="258" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="96" y1="258.00" x2="716" y2="258.00" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="96" y1="182" x2="96" y2="258" stroke="#c2c2c2" stroke-width="1"/>
+<polyline points="96.00,258.00 440.44,182.00 716.00,182.00" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="96.00" y="290.00" text-anchor="start" class="head" >Share of the pixels revealed</text>
+<line x1="96" y1="378.00" x2="716" y2="378.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="382.00" text-anchor="end" class="tick" >0</text>
+<line x1="96" y1="340.00" x2="716" y2="340.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="344.00" text-anchor="end" class="tick" >50%</text>
+<line x1="96" y1="302.00" x2="716" y2="302.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="306.00" text-anchor="end" class="tick" >100%</text>
+<line x1="96.00" y1="302" x2="96.00" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="182.11" y1="302" x2="182.11" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="268.22" y1="302" x2="268.22" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="354.33" y1="302" x2="354.33" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="440.44" y1="302" x2="440.44" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="526.56" y1="302" x2="526.56" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="612.67" y1="302" x2="612.67" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="716.00" y1="302" x2="716.00" y2="378" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="96" y1="378.00" x2="716" y2="378.00" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="96" y1="302" x2="96" y2="378" stroke="#c2c2c2" stroke-width="1"/>
+<polyline points="96.00,378.00 457.67,378.00 457.67,373.44 716.00,302.00" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="96.00" y="410.00" text-anchor="start" class="head" >Opacity of the stroke layer</text>
+<line x1="96" y1="498.00" x2="716" y2="498.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="502.00" text-anchor="end" class="tick" >0</text>
+<line x1="96" y1="460.00" x2="716" y2="460.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="464.00" text-anchor="end" class="tick" >0.5</text>
+<line x1="96" y1="422.00" x2="716" y2="422.00" stroke="#e7e7e7" stroke-width="1"/>
+<text x="88.00" y="426.00" text-anchor="end" class="tick" >1</text>
+<line x1="96.00" y1="422" x2="96.00" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="96.00" y="516.00" text-anchor="middle" class="tick" >0</text>
+<line x1="182.11" y1="422" x2="182.11" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="182.11" y="516.00" text-anchor="middle" class="tick" >2</text>
+<line x1="268.22" y1="422" x2="268.22" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="268.22" y="516.00" text-anchor="middle" class="tick" >4</text>
+<line x1="354.33" y1="422" x2="354.33" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="354.33" y="516.00" text-anchor="middle" class="tick" >6</text>
+<line x1="440.44" y1="422" x2="440.44" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="440.44" y="516.00" text-anchor="middle" class="tick" >8</text>
+<line x1="526.56" y1="422" x2="526.56" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="526.56" y="516.00" text-anchor="middle" class="tick" >10</text>
+<line x1="612.67" y1="422" x2="612.67" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="612.67" y="516.00" text-anchor="middle" class="tick" >12</text>
+<line x1="716.00" y1="422" x2="716.00" y2="498" stroke="#e7e7e7" stroke-width="1"/>
+<text x="716.00" y="516.00" text-anchor="middle" class="tick" >14.4</text>
+<line x1="96" y1="498.00" x2="716" y2="498.00" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="96" y1="422" x2="96" y2="498" stroke="#c2c2c2" stroke-width="1"/>
+<polyline points="96.00,422.00 612.67,422.00 716.00,498.00" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="440.44" y1="182.00" x2="440.44" y2="498.00" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="457.67" y1="182.00" x2="457.67" y2="498.00" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="612.67" y1="182.00" x2="612.67" y2="498.00" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="457.67" cy="373.44" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="432.44" y="344.00" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">at 8.4 s, 6% at once:</text>
+<text x="432.44" y="360.00" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">the level-0 pixels</text>
+<circle cx="612.67" cy="422.00" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="604.67" y="464.00" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">fade starts at 12.0 s,</text>
+<text x="604.67" y="480.00" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">60% into the pixel pass</text>
+<text x="406.00" y="538.00" text-anchor="middle" class="axis" >time since Replay or page load (s)</text>
+</svg>

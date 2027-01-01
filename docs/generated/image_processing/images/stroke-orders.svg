@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="326" viewBox="0 0 760 326" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">The two stroke orders on the example of Section 3.2</title>
+<desc id="d">Two panels on the same grid, x from 0 to 11 to the right and y from 0 to 5 downward. Left, nearest: stroke 1 is A from (0,0) to (10,0); a jump of 1.41 leads to (11,1); stroke 2 is B reversed, from (11,1) down to (11,5); a jump of 7.28 leads to (4,3); stroke 3 is C reversed, from (4,3) to (0,3). Jumps total 8.69 px. Right, longest: stroke 1 is A; a jump of 5.10 leads to (11,5); stroke 2 is B as traced, from (11,5) up to (11,1); a jump of 11.18 leads to (0,3); stroke 3 is C as traced, from (0,3) to (4,3). Jumps total 16.28 px.</desc>
+<style>.tick{font-size:11px;fill:#666666;font-variant-numeric:tabular-nums}.axis{font-size:12px;fill:#666666}.lab{font-size:12px;fill:#191919}.note{font-size:11.5px;fill:#666666}.head{font-size:12.5px;font-weight:600;fill:#191919}</style>
+<rect x="0.5" y="0.5" width="759" height="325" rx="8" fill="#ffffff" stroke="rgba(11,11,11,0.10)"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#191919">The two stroke orders on the example of Section 3.2</text>
+<text x="24" y="54" class="note">Solid: strokes, numbered in drawing order, dot at the start. Dashed: pen jumps, with their lengths in pixels</text>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#191919"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker></defs>
+<text x="48.00" y="88.00" text-anchor="start" class="head" >nearest</text>
+<line x1="60.00" y1="112" x2="60.00" y2="242" stroke="#e7e7e7"/>
+<line x1="86.00" y1="112" x2="86.00" y2="242" stroke="#e7e7e7"/>
+<line x1="112.00" y1="112" x2="112.00" y2="242" stroke="#e7e7e7"/>
+<line x1="138.00" y1="112" x2="138.00" y2="242" stroke="#e7e7e7"/>
+<line x1="164.00" y1="112" x2="164.00" y2="242" stroke="#e7e7e7"/>
+<line x1="190.00" y1="112" x2="190.00" y2="242" stroke="#e7e7e7"/>
+<line x1="216.00" y1="112" x2="216.00" y2="242" stroke="#e7e7e7"/>
+<line x1="242.00" y1="112" x2="242.00" y2="242" stroke="#e7e7e7"/>
+<line x1="268.00" y1="112" x2="268.00" y2="242" stroke="#e7e7e7"/>
+<line x1="294.00" y1="112" x2="294.00" y2="242" stroke="#e7e7e7"/>
+<line x1="320.00" y1="112" x2="320.00" y2="242" stroke="#e7e7e7"/>
+<line x1="346.00" y1="112" x2="346.00" y2="242" stroke="#e7e7e7"/>
+<line x1="60" y1="112.00" x2="346" y2="112.00" stroke="#e7e7e7"/>
+<line x1="60" y1="138.00" x2="346" y2="138.00" stroke="#e7e7e7"/>
+<line x1="60" y1="164.00" x2="346" y2="164.00" stroke="#e7e7e7"/>
+<line x1="60" y1="190.00" x2="346" y2="190.00" stroke="#e7e7e7"/>
+<line x1="60" y1="216.00" x2="346" y2="216.00" stroke="#e7e7e7"/>
+<line x1="60" y1="242.00" x2="346" y2="242.00" stroke="#e7e7e7"/>
+<text x="60.00" y="260.00" text-anchor="middle" class="tick" >0</text>
+<text x="190.00" y="260.00" text-anchor="middle" class="tick" >5</text>
+<text x="320.00" y="260.00" text-anchor="middle" class="tick" >10</text>
+<text x="52.00" y="116.00" text-anchor="end" class="tick" >0</text>
+<text x="52.00" y="246.00" text-anchor="end" class="tick" >5</text>
+<line x1="320.00" y1="112.00" x2="340.34" y2="132.34" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<text x="340.80" y="121.10" text-anchor="start" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1.41</text>
+<line x1="346.00" y1="242.00" x2="171.69" y2="192.20" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<text x="242.00" y="236.80" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">7.28</text>
+<line x1="60.00" y1="112.00" x2="310.00" y2="112.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="60.00" cy="112.00" r="3.5" fill="#191919"/>
+<text x="190.00" y="102.90" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1: A</text>
+<line x1="346.00" y1="138.00" x2="346.00" y2="232.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="346.00" cy="138.00" r="3.5" fill="#191919"/>
+<text x="339.50" y="205.60" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">2: B reversed</text>
+<line x1="164.00" y1="190.00" x2="70.00" y2="190.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="164.00" cy="190.00" r="3.5" fill="#191919"/>
+<text x="112.00" y="209.50" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">3: C reversed</text>
+<text x="48.00" y="286.00" text-anchor="start" class="lab" >Jumps: 1.41 + 7.28 = 8.69 px</text>
+<text x="408.00" y="88.00" text-anchor="start" class="head" >longest</text>
+<line x1="420.00" y1="112" x2="420.00" y2="242" stroke="#e7e7e7"/>
+<line x1="446.00" y1="112" x2="446.00" y2="242" stroke="#e7e7e7"/>
+<line x1="472.00" y1="112" x2="472.00" y2="242" stroke="#e7e7e7"/>
+<line x1="498.00" y1="112" x2="498.00" y2="242" stroke="#e7e7e7"/>
+<line x1="524.00" y1="112" x2="524.00" y2="242" stroke="#e7e7e7"/>
+<line x1="550.00" y1="112" x2="550.00" y2="242" stroke="#e7e7e7"/>
+<line x1="576.00" y1="112" x2="576.00" y2="242" stroke="#e7e7e7"/>
+<line x1="602.00" y1="112" x2="602.00" y2="242" stroke="#e7e7e7"/>
+<line x1="628.00" y1="112" x2="628.00" y2="242" stroke="#e7e7e7"/>
+<line x1="654.00" y1="112" x2="654.00" y2="242" stroke="#e7e7e7"/>
+<line x1="680.00" y1="112" x2="680.00" y2="242" stroke="#e7e7e7"/>
+<line x1="706.00" y1="112" x2="706.00" y2="242" stroke="#e7e7e7"/>
+<line x1="420" y1="112.00" x2="706" y2="112.00" stroke="#e7e7e7"/>
+<line x1="420" y1="138.00" x2="706" y2="138.00" stroke="#e7e7e7"/>
+<line x1="420" y1="164.00" x2="706" y2="164.00" stroke="#e7e7e7"/>
+<line x1="420" y1="190.00" x2="706" y2="190.00" stroke="#e7e7e7"/>
+<line x1="420" y1="216.00" x2="706" y2="216.00" stroke="#e7e7e7"/>
+<line x1="420" y1="242.00" x2="706" y2="242.00" stroke="#e7e7e7"/>
+<text x="420.00" y="260.00" text-anchor="middle" class="tick" >0</text>
+<text x="550.00" y="260.00" text-anchor="middle" class="tick" >5</text>
+<text x="680.00" y="260.00" text-anchor="middle" class="tick" >10</text>
+<text x="412.00" y="116.00" text-anchor="end" class="tick" >0</text>
+<text x="412.00" y="246.00" text-anchor="end" class="tick" >5</text>
+<line x1="680.00" y1="112.00" x2="704.43" y2="234.16" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<text x="685.20" y="169.20" text-anchor="end" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">5.10</text>
+<line x1="706.00" y1="138.00" x2="427.87" y2="188.57" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ahg)"/>
+<text x="563.00" y="156.20" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">11.18</text>
+<line x1="420.00" y1="112.00" x2="670.00" y2="112.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="420.00" cy="112.00" r="3.5" fill="#191919"/>
+<text x="550.00" y="102.90" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1: A</text>
+<line x1="706.00" y1="242.00" x2="706.00" y2="148.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="706.00" cy="242.00" r="3.5" fill="#191919"/>
+<text x="713.80" y="205.60" text-anchor="start" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">2: B</text>
+<line x1="420.00" y1="190.00" x2="514.00" y2="190.00" stroke="#191919" stroke-width="2.5" marker-end="url(#ah)"/>
+<circle cx="420.00" cy="190.00" r="3.5" fill="#191919"/>
+<text x="472.00" y="209.50" text-anchor="middle" class="lab"  paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">3: C</text>
+<text x="408.00" y="286.00" text-anchor="start" class="lab" >Jumps: 5.10 + 11.18 = 16.28 px</text>
+</svg>
